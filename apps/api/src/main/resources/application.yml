@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: gameles-api
+
+server:
+  port: ${PORT:8080}
+
+app:
+  cors:
+    allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:8081,http://127.0.0.1:8081,http://localhost:19006,http://127.0.0.1:19006}"
+
+rawg:
+  base-url: ${RAWG_BASE_URL:https://api.rawg.io/api}
+  api-key: ${RAWG_API_KEY:}
