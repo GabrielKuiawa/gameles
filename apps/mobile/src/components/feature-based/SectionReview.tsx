@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import CardReview from "./CardReview";
 import { useInfiniteFetch } from "@/hooks/useInfiniteFetch";
 import { ReviewItem } from "@/types/models/Review";
-import { API_KEY, API_URL } from "../../../env";
+import { API_URL } from "../../../env";
 import LoadingScreen from "../shared/LoadingScreen";
 
 export default function SectionReview({
@@ -18,7 +18,7 @@ export default function SectionReview({
     loadMore,
     loading,
   } = useInfiniteFetch<ReviewItem>(
-    `${API_URL}games/${id}/reviews?key=${API_KEY}&page_size=10`
+    `${API_URL}/games/${id}/reviews?page_size=10`
   );
 
   const filteredReviews = useMemo(() => {

@@ -2,12 +2,12 @@ import { View, StyleSheet, Image, FlatList } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import useFetch from "@/hooks/useFetch";
 import { Movies } from "@/types/models/Movies";
-import { API_KEY, API_URL } from "../../../env";
+import { API_URL } from "../../../env";
 import { GameMediaSectionProps } from "@/types/props";
 
 export default function GameMediaSection(props: GameMediaSectionProps) {
   const { data, loading } = useFetch<Movies>(
-    `${API_URL}games/${props.id}/movies?key=${API_KEY}`
+    `${API_URL}/games/${props.id}/movies`
   );
   const videoSource = Array.isArray(data?.results)
     ? data.results[0]?.data?.max

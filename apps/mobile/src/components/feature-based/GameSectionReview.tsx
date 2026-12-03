@@ -6,7 +6,7 @@ import ChartReview from "./ChartReview";
 import Card from "../shared/Card";
 import { GameSectionReviewProps } from "@/types/props";
 import { Review } from "@/types/models/Review";
-import { API_KEY, API_URL } from "../../../env";
+import { API_URL } from "../../../env";
 import useFetch from "@/hooks/useFetch";
 import { useSafeNavigation } from "@/hooks/useSafeNavigation";
 
@@ -17,7 +17,7 @@ export default function GameSectionReview(props: GameSectionReviewProps) {
   );
   const maxPercent = Math.max(...sortedRatings.map((r) => r.percent));
   const { data } = useFetch<Review>(
-    `${API_URL}games/${props.id}/reviews?key=${API_KEY}&page=1&page_size=3`
+    `${API_URL}/games/${props.id}/reviews?page=1&page_size=3`
   );
   const navigateTo = useSafeNavigation();
 
