@@ -4,14 +4,17 @@ import { useEffect } from "react";
 import { ActivityIndicator, StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: "#000" }}>
-        <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-        <RootNavigator />
-      </SafeAreaView>
+      <WishlistProvider>
+        <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: "#000" }}>
+          <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+          <RootNavigator />
+        </SafeAreaView>
+      </WishlistProvider>
     </AuthProvider>
   );
 }
