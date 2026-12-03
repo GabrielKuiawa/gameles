@@ -6,29 +6,32 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Comparator;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class GameService {
     private final ConcurrentHashMap<Long, Game> games = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final GenreService genreService;
+    private final RawgGameService rawgGameService;
 
-    public GameService(GenreService genreService) { this.genreService = genreService; }
+    public GameService(GenreService genreService, RawgGameService rawgGameService) {
+        this.genreService = genreService;
+        this.rawgGameService = rawgGameService;
+    }
 
-    public List<Game> findAll() {
-        return games.values().stream().sorted(Comparator.comparing(Game::getId)).toList();
+    public JsonNode findAll(Map<String, String> queryParameters) {
+        return rawgGameService.findGames(queryParameters);
     }
 
     public Game findById(Long id) {
         Game game = games.get(id);
-        if (game == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found");
-        return game;
+        return game == null ? rawgGameService.findById(id) : game;
     }
 
     public Game create(CreateGameRequest request) {

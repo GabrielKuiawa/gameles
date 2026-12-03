@@ -7,23 +7,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
-import java.util.Comparator;
-import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class ReviewService {
     private final ConcurrentHashMap<Long, Review> reviews = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final GameService gameService;
+    private final RawgGameService rawgGameService;
 
-    public ReviewService(GameService gameService) { this.gameService = gameService; }
+    public ReviewService(GameService gameService, RawgGameService rawgGameService) {
+        this.gameService = gameService;
+        this.rawgGameService = rawgGameService;
+    }
 
-    public List<Review> findByGameId(Long gameId) {
-        gameService.findById(gameId);
-        return reviews.values().stream().filter(review -> review.getGameId().equals(gameId))
-                .sorted(Comparator.comparing(Review::getId)).toList();
+    public JsonNode findByGameId(Long gameId, Map<String, String> queryParameters) {
+        return rawgGameService.findReviews(gameId, queryParameters);
     }
 
     public Review create(Long gameId, CreateReviewRequest request) {

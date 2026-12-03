@@ -6,23 +6,25 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Comparator;
-import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class ScreenshotService {
     private final ConcurrentHashMap<Long, Screenshot> screenshots = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final GameService gameService;
+    private final RawgGameService rawgGameService;
 
-    public ScreenshotService(GameService gameService) { this.gameService = gameService; }
+    public ScreenshotService(GameService gameService, RawgGameService rawgGameService) {
+        this.gameService = gameService;
+        this.rawgGameService = rawgGameService;
+    }
 
-    public List<Screenshot> findByGameId(Long gameId) {
-        gameService.findById(gameId);
-        return screenshots.values().stream().filter(item -> item.getGameId().equals(gameId))
-                .sorted(Comparator.comparing(Screenshot::getId)).toList();
+    public JsonNode findByGameId(Long gameId, Map<String, String> queryParameters) {
+        return rawgGameService.findScreenshots(gameId, queryParameters);
     }
 
     public Screenshot create(Long gameId, CreateScreenshotRequest request) {

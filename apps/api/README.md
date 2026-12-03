@@ -11,9 +11,9 @@ Execute `mvn spring-boot:run` nesta pasta. A API requer Maven 3.6.3 ou posterior
 - `GET /api/health`
 - `GET` e `POST /api/users`
 - `GET /api/users/{id}`
-- `GET` e `POST /api/games`
+- `GET /api/games?page=1&page_size=20&search=zelda` e `POST /api/games`
 - `GET /api/games/{id}`
-- `GET` e `POST /api/genres`
+- `GET /api/genres?page_size=18`, `GET /api/genres/{id}` e `POST /api/genres`
 - `GET` e `POST /api/games/{gameId}/reviews`
 - `GET` e `POST /api/games/{gameId}/screenshots`
 - `GET` e `POST /api/games/{gameId}/movies`
@@ -26,4 +26,6 @@ O bean `CorsConfig` permite chamadas dos endereços locais comuns do Expo Web. P
 
 ## Integração RAWG
 
-`GET /api/games/{id}` consulta os detalhes em `https://api.rawg.io/api/games/{id}`. Na Run Configuration do IntelliJ, adicione `RAWG_API_KEY=sua_chave`. A chave é enviada à RAWG como parâmetro `key` e não deve ser commitada. A RAWG exige uma chave em cada requisição, conforme a [documentação oficial](https://rawg.io/apidocs).
+As rotas GET de jogos, gêneros, avaliações, screenshots e vídeos consultam a RAWG e devolvem a resposta original. Parâmetros de consulta recebidos em `/api/games`, `/api/genres`, `/reviews` e `/screenshots` são encaminhados à API externa. As rotas POST continuam temporárias e guardam dados somente em memória; elas não escrevem na RAWG e seus dados desaparecem ao reiniciar a API.
+
+Na Run Configuration do IntelliJ, adicione `RAWG_API_KEY=sua_chave`. A chave é enviada à RAWG como parâmetro `key` e não deve ser commitada. A RAWG exige uma chave em cada requisição, conforme a [documentação oficial](https://rawg.io/apidocs).

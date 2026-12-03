@@ -19,10 +19,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequestMapping("/api/games")
@@ -44,17 +46,21 @@ public class GameController {
     }
 
     @GetMapping
-    public List<Game> findAll() { return gameService.findAll(); }
+    public JsonNode findAll(@RequestParam Map<String, String> queryParameters) {
+        return gameService.findAll(queryParameters);
+    }
 
     @GetMapping("/{id}")
-    public Game findById(@PathVariable Long id) { return rawgGameService.findById(id); }
+    public JsonNode findById(@PathVariable Long id) { return rawgGameService.getGameDetails(id); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Game create(@RequestBody CreateGameRequest request) { return gameService.create(request); }
 
     @GetMapping("/{gameId}/reviews")
-    public List<Review> findReviews(@PathVariable Long gameId) { return reviewService.findByGameId(gameId); }
+    public JsonNode findReviews(@PathVariable Long gameId, @RequestParam Map<String, String> queryParameters) {
+        return reviewService.findByGameId(gameId, queryParameters);
+    }
 
     @PostMapping("/{gameId}/reviews")
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,8 +69,8 @@ public class GameController {
     }
 
     @GetMapping("/{gameId}/screenshots")
-    public List<Screenshot> findScreenshots(@PathVariable Long gameId) {
-        return screenshotService.findByGameId(gameId);
+    public JsonNode findScreenshots(@PathVariable Long gameId, @RequestParam Map<String, String> queryParameters) {
+        return screenshotService.findByGameId(gameId, queryParameters);
     }
 
     @PostMapping("/{gameId}/screenshots")
@@ -74,7 +80,7 @@ public class GameController {
     }
 
     @GetMapping("/{gameId}/movies")
-    public List<Movie> findMovies(@PathVariable Long gameId) { return movieService.findByGameId(gameId); }
+    public JsonNode findMovies(@PathVariable Long gameId) { return movieService.findByGameId(gameId); }
 
     @PostMapping("/{gameId}/movies")
     @ResponseStatus(HttpStatus.CREATED)

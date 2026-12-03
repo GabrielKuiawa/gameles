@@ -6,23 +6,24 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Comparator;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class MovieService {
     private final ConcurrentHashMap<Long, Movie> movies = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final GameService gameService;
+    private final RawgGameService rawgGameService;
 
-    public MovieService(GameService gameService) { this.gameService = gameService; }
+    public MovieService(GameService gameService, RawgGameService rawgGameService) {
+        this.gameService = gameService;
+        this.rawgGameService = rawgGameService;
+    }
 
-    public List<Movie> findByGameId(Long gameId) {
-        gameService.findById(gameId);
-        return movies.values().stream().filter(item -> item.getGameId().equals(gameId))
-                .sorted(Comparator.comparing(Movie::getId)).toList();
+    public JsonNode findByGameId(Long gameId) {
+        return rawgGameService.findMovies(gameId);
     }
 
     public Movie create(Long gameId, CreateMovieRequest request) {
