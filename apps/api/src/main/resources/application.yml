@@ -1,6 +1,16 @@
 spring:
   application:
     name: gameles-api
+  datasource:
+    url: jdbc:sqlite:${SQLITE_DB_PATH:./gameles.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      connection-init-sql: PRAGMA foreign_keys=ON
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
 
 server:
   port: ${PORT:8080}

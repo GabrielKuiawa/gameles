@@ -28,7 +28,7 @@ O protótipo navegável e as telas do aplicativo estão disponíveis no Figma:
 
 ### Estratégia de persistência
 
-O back-end será uma API REST desenvolvida em Java com Spring Boot. Ela será a camada intermediária entre o aplicativo mobile, o banco PostgreSQL e serviços externos: receberá as requisições do app, validará as regras de negócio, autenticará usuários e consultará o catálogo na API RAWG. A persistência será feita com Spring Data JPA, garantindo que os dados próprios do Gameles não dependam do dispositivo.
+O back-end é uma API REST desenvolvida em Java com Spring Boot. Ela é a camada intermediária entre o aplicativo mobile, o banco SQLite e serviços externos: recebe as requisições do app, valida as regras de negócio e consulta o catálogo na API RAWG. A persistência é feita com Spring Data JPA, mantendo os dados próprios do Gameles em um arquivo local e independente do dispositivo.
 
 Os jogos exibidos em listagens, buscas e detalhes serão consultados sob demanda na RAWG e não serão gravados automaticamente no banco. Um registro de jogo, seus gêneros e demais informações necessárias será salvo somente quando a pessoa usuária adicioná-lo à wishlist. Nesse momento, a API armazenará uma cópia dos dados relevantes e criará o vínculo com o usuário. Essa separação permite que, no futuro, a RAWG seja substituída ou complementada por outra API externa sem alterar as funcionalidades de conta e wishlist.
 
@@ -113,7 +113,7 @@ O prazo disponível é de 78 dias, equivalente a aproximadamente 11 semanas. O p
 ### Sprint 1 — Back-end e fundação do banco (dias 1 a 14)
 
 - Criar o projeto da API com Java Spring Boot e configurar a estrutura em camadas (controller, service, repository e model).
-- Configurar o PostgreSQL e conectar a aplicação usando Spring Data JPA.
+- Configurar o SQLite e conectar a aplicação usando Spring Data JPA.
 - Criar as entidades, migrações e relacionamentos do diagrama de banco.
 - Definir os endpoints iniciais e documentar o contrato de comunicação entre aplicativo e API.
 
@@ -159,7 +159,7 @@ O prazo disponível é de 78 dias, equivalente a aproximadamente 11 semanas. O p
 - TypeScript
 - API RAWG
 - Java Spring Boot
-- PostgreSQL
+- SQLite
 - Spring Data JPA
 
 ## Estrutura do monorepo
@@ -184,14 +184,14 @@ Cada projeto mantém seu próprio gerenciador de dependências. Este README na r
    npm ci
    ```
 
-3. Crie o arquivo de ambiente e informe sua chave da API RAWG:
+3. Configure o endereço da API própria no arquivo de ambiente:
 
    ```bash
    cp .env.example .env
    ```
 
    ```env
-   EXPO_PUBLIC_RAWG_API_KEY=sua_chave_da_api_rawg
+   EXPO_PUBLIC_API_URL=http://localhost:8080/api
    ```
 
 4. Ainda em `apps/mobile`, inicie o projeto:
@@ -213,7 +213,7 @@ mvn spring-boot:run
 
 A API inicia em `http://localhost:8080`; `GET /api/health` verifica se está ativa.
 
-As entidades JPA, controllers e services da API estão em `apps/api`. Nesta etapa, os dados são mantidos em memória e se perdem ao reiniciar; nenhum banco está conectado. O CORS permite as origens locais comuns do Expo Web. Para usar outra origem, configure `CORS_ALLOWED_ORIGINS` no ambiente da API.
+As entidades JPA, repositories, controllers e services da API estão em `apps/api`. O SQLite guarda os dados em `apps/api/gameles.db` quando a API é iniciada com `apps/api` como diretório de trabalho; configure `SQLITE_DB_PATH` para alterar o caminho. Configure também `RAWG_API_KEY` no ambiente da API para habilitar as consultas ao catálogo RAWG. O CORS permite as origens locais comuns do Expo Web. Para usar outra origem, configure `CORS_ALLOWED_ORIGINS` no ambiente da API. No Expo Go em um dispositivo físico, defina `EXPO_PUBLIC_API_URL` com o IP local do computador.
 
 ## Licença
 

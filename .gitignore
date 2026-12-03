@@ -35,3 +35,7 @@ yarn-error.*
 .idea/
 **/.idea/
 **/target/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

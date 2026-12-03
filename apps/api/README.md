@@ -1,6 +1,6 @@
 ﻿# Gameles API
 
-API REST do Gameles em Java 27 e Spring Boot 4.2.0. As entidades e os services usam armazenamento em memória por enquanto; os dados são perdidos ao reiniciar a aplicação. Nenhum banco de dados está configurado.
+API REST do Gameles em Java 27 e Spring Boot 4.2.0. A persistência local usa SQLite com Spring Data JPA; o arquivo padrão `gameles.db` é criado no diretório de trabalho da aplicação. Defina `SQLITE_DB_PATH` para escolher outro caminho. O schema é atualizado automaticamente na inicialização.
 
 Lombok gera getters, setters e construtores das entidades. O processamento de anotações está configurado explicitamente no Maven para funcionar com Java 23 ou superior.
 
@@ -26,6 +26,6 @@ O bean `CorsConfig` permite chamadas dos endereços locais comuns do Expo Web. P
 
 ## Integração RAWG
 
-As rotas GET de jogos, gêneros, avaliações, screenshots e vídeos consultam a RAWG e devolvem a resposta original. Parâmetros de consulta recebidos em `/api/games`, `/api/genres`, `/reviews` e `/screenshots` são encaminhados à API externa. As rotas POST continuam temporárias e guardam dados somente em memória; elas não escrevem na RAWG e seus dados desaparecem ao reiniciar a API.
+As rotas GET de jogos, gêneros, avaliações, screenshots e vídeos consultam a RAWG e devolvem a resposta original. Parâmetros de consulta recebidos em `/api/games`, `/api/genres`, `/reviews` e `/screenshots` são encaminhados à API externa. As rotas POST de usuários, jogos, gêneros, avaliações, screenshots, vídeos e wishlist persistem os dados no SQLite; as consultas de catálogo à RAWG continuam sob demanda.
 
 Na Run Configuration do IntelliJ, adicione `RAWG_API_KEY=sua_chave`. A chave é enviada à RAWG como parâmetro `key` e não deve ser commitada. A RAWG exige uma chave em cada requisição, conforme a [documentação oficial](https://rawg.io/apidocs).
