@@ -23,19 +23,38 @@ export const gameService = {
   },
 
   useGamesByDates(startDate: string, endDate: string, pageSize = 10) {
+    return useInfiniteFetch<Game>(this.gamesByDatesUrl(startDate, endDate, pageSize));
+  },
+
+  useBestGames(limit = 250) {
+    return useFetch<{ results: Game[] }>(this.bestGamesUrl(limit));
+  },
+
+  usePaginatedBestGames(pageSize = 20) {
+    return useInfiniteFetch<Game>(this.bestGamesUrl(pageSize));
+  },
+
+  usePaginatedGamesByGenre(genreId: number, pageSize = 20) {
+    return useInfiniteFetch<Game>(this.gamesByGenreUrl(genreId, pageSize));
+  },
+
+  bestGamesUrl(pageSize = 20) {
+    const params = new URLSearchParams({ ordering: "-rating", page_size: String(pageSize) });
+    return `${API_URL}/games?${params.toString()}`;
+  },
+
+  gamesByGenreUrl(genreId: number, pageSize = 20) {
+    const params = new URLSearchParams({ genres: String(genreId), page_size: String(pageSize) });
+    return `${API_URL}/games?${params.toString()}`;
+  },
+
+  gamesByDatesUrl(startDate: string, endDate: string, pageSize = 10) {
     const params = new URLSearchParams({
       dates: `${startDate},${endDate}`,
       ordering: "-added",
       page_size: String(pageSize),
     });
-    const url = `${API_URL}/games?${params.toString()}`;
-    return useFetch<{ results: Game[] }>(url);
-  },
-
-  useBestGames(limit = 250) {
-    const params = new URLSearchParams({ ordering: "-rating", page_size: String(limit) });
-    const url = `${API_URL}/games?${params.toString()}`;
-    return useFetch<{ results: Game[] }>(url);
+    return `${API_URL}/games?${params.toString()}`;
   },
 
   useSearchGames(searchText: string | undefined, pageSize = 20) {
@@ -45,7 +64,7 @@ export const gameService = {
           search: searchText.toLowerCase(),
         }).toString()}`
       : undefined;
-    return useFetch<{ results: Game[] }>(url);
+    return useInfiniteFetch<Game>(url);
   },
 
   useGenres() {

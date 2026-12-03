@@ -78,6 +78,7 @@ export type SearchBarProps = {
 export type HorizontalInfiniteListProps<T> = {
   data: T[];
   loadMore?: () => void;
+  loadingMore?: boolean;
   renderItem: ListRenderItem<T>;
   keyExtractor: (item: T, index: number) => string;
   separatorWidth?: number;
@@ -88,6 +89,9 @@ export type GameSectionListProps = {
   data: Game[][];
   isCard?: boolean;
   onPressCard?: (game: Game) => void;
+  onPressHeader?: () => void;
+  loadMore?: () => void;
+  loadingMore?: boolean;
   icon?: ReactNode;
 };
 

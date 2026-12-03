@@ -17,6 +17,8 @@ export default function SectionReview({
     data: allData,
     loadMore,
     loading,
+    loadingMore,
+    error,
   } = useInfiniteFetch<ReviewItem>(
     `${API_URL}/games/${id}/reviews?page_size=10`
   );
@@ -38,6 +40,9 @@ export default function SectionReview({
         onEndReachedThreshold={0.1}
         showsHorizontalScrollIndicator={false}
         onEndReached={loadMore}
+        ListFooterComponent={loadingMore
+          ? <View className="h-16 items-center justify-center"><ActivityIndicator color="#22c55e" /></View>
+          : error ? <View className="h-12" /> : null}
         renderItem={({ item }) => <CardReview {...item} key={item.id} />}
       />
     </View>

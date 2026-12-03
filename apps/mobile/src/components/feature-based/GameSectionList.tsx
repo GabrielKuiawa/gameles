@@ -14,15 +14,15 @@ export default function GameSectionList(props: GameSectionListProps) {
   return (
     <View className="mt-8 pe-5 flex-col gap-4">
       <Card
-        onPress={() => {
+        onPress={props.onPressHeader ?? (() => {
           navigateTo({
             pathname: "/GameList",
             params: {
-              title: "Melhores Jogos",
+              title: props.title,
               service: "best",
             },
           });
-        }}
+        })}
         className="flex-row justify-between items-center"
       >
         <Text className="text-white font-bold text-xl">{props.title}</Text>
@@ -33,6 +33,8 @@ export default function GameSectionList(props: GameSectionListProps) {
 
       <HorizontalInfiniteList<Game[]>
         data={props.data}
+        loadMore={props.loadMore}
+        loadingMore={props.loadingMore}
         keyExtractor={(chunk, index) =>
           `${index}-${chunk.map((g) => g.id).join("-")}`
         }
