@@ -162,6 +162,13 @@ O prazo disponível é de 78 dias, equivalente a aproximadamente 11 semanas. O p
 - PostgreSQL
 - Spring Data JPA
 
+## Estrutura do monorepo
+
+- `apps/mobile`: aplicativo Expo/React Native. O `package.json` e o `package-lock.json` ficam nesta pasta.
+- `apps/api`: API Java Spring Boot. O `pom.xml` fica nesta pasta.
+
+Cada projeto mantém seu próprio gerenciador de dependências. Este README na raiz reúne as instruções do repositório.
+
 ## Como executar
 
 1. Clone o repositório:
@@ -170,9 +177,10 @@ O prazo disponível é de 78 dias, equivalente a aproximadamente 11 semanas. O p
    git clone https://github.com/GabrielKuiawa/gameles.git
    ```
 
-2. Instale as dependências:
+2. Entre na pasta do aplicativo e instale as dependências:
 
    ```bash
+   cd apps/mobile
    npm ci
    ```
 
@@ -186,13 +194,24 @@ O prazo disponível é de 78 dias, equivalente a aproximadamente 11 semanas. O p
    EXPO_PUBLIC_RAWG_API_KEY=sua_chave_da_api_rawg
    ```
 
-4. Inicie o projeto:
+4. Ainda em `apps/mobile`, inicie o projeto:
 
    ```bash
    npm start
    ```
 
 Com o computador e o celular na mesma rede, leia o QR code exibido no terminal usando o Expo Go.
+
+### API Java
+
+A API requer Java 27 e Maven 3.6.3 ou posterior. A configuração usa Spring Boot 4.2.0, compatível com Java 27.
+
+```bash
+cd apps/api
+mvn spring-boot:run
+```
+
+A API inicia em `http://localhost:8080`; `GET /api/health` verifica se está ativa.
 
 ## Licença
 
