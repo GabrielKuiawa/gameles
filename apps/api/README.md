@@ -9,7 +9,9 @@ Execute `mvn spring-boot:run` nesta pasta. A API requer Maven 3.6.3 ou posterior
 ## Endpoints
 
 - `GET /api/health`
-- `GET` e `POST /api/users`
+- `POST /api/users` (cadastro)
+- `POST /api/auth/login` (login e emissão de token JWT)
+- `GET /api/users` (somente administrador)
 - `GET /api/users/{id}`
 - `GET /api/games?page=1&page_size=20&search=zelda` e `POST /api/games`
 - `GET /api/games/{id}`
@@ -19,6 +21,16 @@ Execute `mvn spring-boot:run` nesta pasta. A API requer Maven 3.6.3 ou posterior
 - `GET` e `POST /api/games/{gameId}/movies`
 - `GET /api/users/{userId}/wishlist`
 - `POST` e `DELETE /api/users/{userId}/wishlist/{gameId}`
+
+## Segurança e autenticação
+
+O cadastro continua em `POST /api/users` e agora exige `name`, `email` e `password`. As senhas precisam ter pelo menos 8 caracteres e são armazenadas como hash BCrypt no campo `password_hash`; o hash não é incluído nas respostas.
+
+Envie `POST /api/auth/login` com `email` e `password` para receber um token JWT com validade de 1 hora. Nas rotas protegidas, envie `Authorization: Bearer <accessToken>`. Os endpoints GET do catálogo e `GET /api/health` permanecem públicos. Escritas, rotas de usuários e wishlist exigem autenticação; o acesso à wishlist é limitado ao usuário indicado no token. A listagem geral de usuários exige papel `ADMIN`.
+
+Na Run Configuration do IntelliJ, configure `JWT_SECRET` com um segredo aleatório de pelo menos 32 bytes UTF-8. A API não inicia sem esse valor. Não reutilize o segredo de exemplo nem o versione.
+
+Usuários criados antes da inclusão de senha continuam no SQLite, mas têm `password_hash` nulo e não conseguem autenticar. Cadastre um novo usuário para testar o fluxo; não foi atribuída uma senha fictícia ao registro existente.
 
 ## CORS para o aplicativo
 

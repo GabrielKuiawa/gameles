@@ -213,7 +213,7 @@ mvn spring-boot:run
 
 A API inicia em `http://localhost:8080`; `GET /api/health` verifica se está ativa.
 
-As entidades JPA, repositories, controllers e services da API estão em `apps/api`. O SQLite guarda os dados em `apps/api/gameles.db` quando a API é iniciada com `apps/api` como diretório de trabalho; configure `SQLITE_DB_PATH` para alterar o caminho. Configure também `RAWG_API_KEY` no ambiente da API para habilitar as consultas ao catálogo RAWG. O CORS permite as origens locais comuns do Expo Web. Para usar outra origem, configure `CORS_ALLOWED_ORIGINS` no ambiente da API. No Expo Go em um dispositivo físico, defina `EXPO_PUBLIC_API_URL` com o IP local do computador.
+As entidades JPA, repositories, controllers e services da API estão em `apps/api`. O SQLite guarda os dados em `apps/api/gameles.db` quando a API é iniciada com `apps/api` como diretório de trabalho; configure `SQLITE_DB_PATH` para alterar o caminho. Configure `RAWG_API_KEY` no ambiente da API para habilitar as consultas ao catálogo RAWG e `JWT_SECRET` com pelo menos 32 bytes UTF-8 para habilitar a autenticação. O CORS permite as origens locais comuns do Expo Web. Para usar outra origem, configure `CORS_ALLOWED_ORIGINS` no ambiente da API. No Expo Go em um dispositivo físico, defina `EXPO_PUBLIC_API_URL` com o IP local do computador.
 
 ## Licença
 
