@@ -213,6 +213,8 @@ mvn spring-boot:run
 
 A API inicia em `http://localhost:8080`; `GET /api/health` verifica se está ativa.
 
+As entidades JPA, controllers e services da API estão em `apps/api`. Nesta etapa, os dados são mantidos em memória e se perdem ao reiniciar; nenhum banco está conectado. O CORS permite as origens locais comuns do Expo Web. Para usar outra origem, configure `CORS_ALLOWED_ORIGINS` no ambiente da API.
+
 ## Licença
 
 Este projeto está sob a licença MIT.
