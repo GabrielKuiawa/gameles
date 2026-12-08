@@ -4,7 +4,7 @@ Projeto desenvolvido para a disciplina de Programação para Dispositivos Móvei
 
 ## Sobre o app
 
-O Gameles é um aplicativo mobile para descobrir e consultar jogos. A pessoa usuária poderá navegar por categorias, pesquisar títulos, ver informações detalhadas — como nota, plataformas, gêneros, imagens e avaliações — e manter uma lista pessoal de desejos (*wishlist*). O catálogo será integrado à API RAWG quando necessário, enquanto a API própria controlará as contas, autenticação e dados personalizados, como a wishlist.
+O Gameles é um aplicativo mobile para descobrir e consultar jogos. A pessoa usuária pode navegar por categorias, pesquisar títulos, ver informações detalhadas — como nota, plataformas, gêneros, imagens e avaliações — e manter uma lista pessoal de desejos (*wishlist*). O catálogo é integrado à API RAWG por meio da API própria, que também controla as contas, a autenticação e os dados personalizados.
 
 ### Funcionalidades
 
@@ -12,11 +12,18 @@ O Gameles é um aplicativo mobile para descobrir e consultar jogos. A pessoa usu
 - [x] Pesquisar jogos
 - [x] Exibir detalhes, imagens, vídeos e avaliações de um jogo
 - [x] Navegar entre as seções principais do aplicativo
-- [ ] Implementar autenticação básica (cadastro, login e logout)
-- [ ] Permitir adicionar e remover jogos da wishlist
-- [ ] Exibir a wishlist da pessoa usuária
-- [ ] Persistir sessão e dados da wishlist no dispositivo
-- [ ] Adicionar filtros e ordenação ao catálogo
+- [x] Implementar cadastro, login e logout com autenticação JWT
+- [x] Armazenar senhas como hash BCrypt na API
+- [x] Permitir adicionar e remover jogos da wishlist pela tela de detalhes
+- [x] Exibir a wishlist da pessoa usuária na aba Favoritos
+- [x] Persistir a sessão no dispositivo e os dados da wishlist no SQLite pela API
+- [x] Organizar o aplicativo mobile e a API Java 27 em um monorepo
+- [x] Consultar a RAWG pela API própria e persistir os dados da aplicação em SQLite
+- [x] Exibir lançamentos recentes, jogos mais bem avaliados e seções por gênero na home
+- [x] Carregar mais resultados ao rolar listas de jogos, gêneros e avaliações
+- [x] Remover a aba Library de exemplo; a lista pessoal fica na aba Favoritos
+- [x] Filtrar o catálogo por gênero, plataforma e faixa de Metacritic
+- [x] Ordenar resultados por popularidade, nota, lançamento ou Metacritic
 
 ## Protótipo
 
@@ -28,19 +35,19 @@ O protótipo navegável e as telas do aplicativo estão disponíveis no Figma:
 
 ### Estratégia de persistência
 
-O back-end é uma API REST desenvolvida em Java com Spring Boot. Ela é a camada intermediária entre o aplicativo mobile, o banco SQLite e serviços externos: recebe as requisições do app, valida as regras de negócio e consulta o catálogo na API RAWG. A persistência é feita com Spring Data JPA, mantendo os dados próprios do Gameles em um arquivo local e independente do dispositivo.
+O back-end é uma API REST desenvolvida em Java 27 com Spring Boot. Ela é a camada intermediária entre o aplicativo mobile, o banco SQLite e serviços externos: recebe as requisições do app, valida as regras de negócio e consulta o catálogo na API RAWG. A persistência é feita com Spring Data JPA, mantendo os dados próprios do Gameles em um arquivo local e independente do dispositivo.
 
-Os jogos exibidos em listagens, buscas e detalhes serão consultados sob demanda na RAWG e não serão gravados automaticamente no banco. Um registro de jogo, seus gêneros e demais informações necessárias será salvo somente quando a pessoa usuária adicioná-lo à wishlist. Nesse momento, a API armazenará uma cópia dos dados relevantes e criará o vínculo com o usuário. Essa separação permite que, no futuro, a RAWG seja substituída ou complementada por outra API externa sem alterar as funcionalidades de conta e wishlist.
+Os jogos exibidos em listagens, buscas e detalhes são consultados sob demanda na RAWG e não são gravados automaticamente no banco. Um registro de jogo e as informações necessárias são salvos quando a pessoa usuária o adiciona à wishlist. Nesse momento, a API armazena uma cópia dos dados relevantes e cria o vínculo com o usuário. Essa separação permite que, no futuro, a RAWG seja substituída ou complementada por outra API externa sem alterar as funcionalidades de conta e wishlist.
 
-Senhas nunca serão guardadas em texto puro: a tabela de usuários armazenará apenas o hash da senha. O e-mail será único, evitando a criação de contas duplicadas.
+Senhas nunca são guardadas em texto puro: a tabela de usuários armazena apenas o hash BCrypt. O e-mail é único, evitando a criação de contas duplicadas.
 
 ### Entidades e relacionamentos
 
 - **User:** armazena os dados da conta utilizados no cadastro e login.
-- **Game:** representa somente os jogos que foram salvos na wishlist, preservando os dados relevantes recebidos da API externa, como nome, imagem, descrição, lançamento e nota.
+- **Game:** representa os jogos salvos na wishlist, preservando os dados relevantes recebidos da API externa, como nome, imagem, descrição, lançamento e nota.
 - **Genre:** registra os gêneros dos jogos. Um jogo pode ter vários gêneros e um gênero pode pertencer a vários jogos; por isso, a relação é feita pela tabela associativa `Game_Genre`.
-- **Wishlist_Item:** representa cada jogo salvo por uma pessoa usuária. A combinação de usuário e jogo será única, evitando que o mesmo título seja adicionado duas vezes à wishlist.
-- **Review, Screenshot e Movie:** armazenam, quando necessário, avaliações e mídias vinculadas aos jogos para que os detalhes possam ser exibidos e reutilizados pela aplicação.
+- **Wishlist_Item:** representa cada jogo salvo por uma pessoa usuária. A combinação de usuário e jogo é única, evitando que o mesmo título seja adicionado duas vezes à wishlist.
+- **Review, Screenshot e Movie:** armazenam avaliações e mídias vinculadas aos jogos quando são cadastradas pela API; o catálogo também pode consultar esses dados na RAWG.
 
 ```mermaid
 erDiagram
@@ -108,7 +115,7 @@ erDiagram
 
 ## Planejamento de sprints
 
-O prazo disponível é de 78 dias, equivalente a aproximadamente 11 semanas. O planejamento foi dividido em seis sprints: cinco ciclos de duas semanas e uma sprint final de oito dias. As funcionalidades já existentes — catálogo, busca, detalhes, mídias, avaliações e navegação — serão mantidas e integradas às novas funcionalidades.
+O planejamento inicial foi dividido em seis sprints: cinco ciclos de duas semanas e uma sprint final de oito dias. O checklist de funcionalidades acima mostra o estado atual; as tarefas abaixo registram o plano original do projeto.
 
 ### Sprint 1 — Back-end e fundação do banco (dias 1 a 14)
 

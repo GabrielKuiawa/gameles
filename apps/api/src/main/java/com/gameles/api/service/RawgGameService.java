@@ -64,6 +64,14 @@ public class RawgGameService {
         return getPaginated("/genres", safeQueryParameters(queryParameters));
     }
 
+    public JsonNode findPlatforms(Map<String, String> queryParameters) {
+        return getPaginated("/platforms", safeQueryParameters(queryParameters));
+    }
+
+    public JsonNode getPlatformDetails(Long id) {
+        return get("/platforms/{id}", Map.of(), JsonNode.class, id);
+    }
+
     public Genre findGenreById(Long id) {
         RawgGenreResponse response = get("/genres/{id}", Map.of(), RawgGenreResponse.class, id);
         if (response == null || response.id() == null) {
