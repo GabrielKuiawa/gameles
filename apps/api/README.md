@@ -15,6 +15,7 @@ Execute `mvn spring-boot:run` nesta pasta. A API requer Maven 3.6.3 ou posterior
 - `GET /api/users/{id}`
 - `GET /api/games?page=1&page_size=20&search=zelda` e `POST /api/games`
 - `GET /api/games/{id}`
+- `GET /api/platforms?page_size=50` e `GET /api/platforms/{id}`
 - `GET /api/genres?page_size=18`, `GET /api/genres/{id}` e `POST /api/genres`
 - `GET` e `POST /api/games/{gameId}/reviews`
 - `GET` e `POST /api/games/{gameId}/screenshots`

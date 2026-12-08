@@ -22,7 +22,8 @@ O Gameles é um aplicativo mobile para descobrir e consultar jogos. A pessoa usu
 - [x] Exibir lançamentos recentes, jogos mais bem avaliados e seções por gênero na home
 - [x] Carregar mais resultados ao rolar listas de jogos, gêneros e avaliações
 - [x] Remover a aba Library de exemplo; a lista pessoal fica na aba Favoritos
-- [ ] Adicionar filtros e ordenação ao catálogo
+- [x] Filtrar o catálogo por gênero, plataforma e faixa de Metacritic
+- [x] Ordenar resultados por popularidade, nota, lançamento ou Metacritic
 
 ## Protótipo
 

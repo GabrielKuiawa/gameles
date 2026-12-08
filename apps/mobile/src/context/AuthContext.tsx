@@ -8,12 +8,13 @@ import React, {
   useState,
 } from "react";
 import { Platform } from "react-native";
-import { apiClient, setAccessToken } from "@/service/apiClient";
+import { apiClient, setAccessToken, setUnauthorizedHandler } from "@/service/apiClient";
 
 type AuthSession = {
   accessToken: string;
   userId: number;
   email: string;
+  expiresAt: number;
 };
 
 type AuthContextValue = {
@@ -64,18 +65,24 @@ function toAuthSession(response: {
   accessToken: string;
   userId: number;
   email: string;
+  expiresIn: number;
 }): AuthSession {
   return {
     accessToken: response.accessToken,
     userId: response.userId,
     email: response.email,
+    expiresAt: Date.now() + response.expiresIn * 1000,
   };
 }
 
 export function getApiErrorMessage(error: unknown) {
   if (typeof error === "object" && error !== null && "response" in error) {
-    const response = (error as { response?: { data?: { detail?: string; message?: string } } }).response;
+    const response = (error as {
+      response?: { status?: number; data?: { detail?: string; message?: string } };
+    }).response;
     const message = response?.data?.detail ?? response?.data?.message;
+    if (response?.status === 401 && !message) return "Sua sessão expirou. Entre novamente.";
+    if (message === "Invalid email or password") return "Email ou senha inválidos.";
     if (message) return message;
   }
   return "Não foi possível conectar à API. Confira o endereço e tente novamente.";
@@ -90,10 +97,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     readSession()
       .then((storedSession) => {
         if (!active) return;
-        if (storedSession?.accessToken && storedSession.userId && storedSession.email) {
+        if (storedSession?.accessToken && storedSession.userId && storedSession.email
+          && storedSession.expiresAt > Date.now()) {
           setSession(storedSession);
           setAccessToken(storedSession.accessToken);
         } else {
+          if (storedSession) void clearSession();
           setAccessToken(null);
         }
       })
@@ -125,6 +134,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(null);
     await clearSession();
   }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      void logout().catch(() => undefined);
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
+
+  useEffect(() => {
+    if (!session) return;
+    const millisecondsUntilExpiry = session.expiresAt - Date.now();
+    if (millisecondsUntilExpiry <= 0) {
+      void logout().catch(() => undefined);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      void logout().catch(() => undefined);
+    }, millisecondsUntilExpiry);
+    return () => clearTimeout(timeout);
+  }, [session, logout]);
 
   const value = useMemo<AuthContextValue>(() => ({
     session,

@@ -4,6 +4,14 @@ import { useInfiniteFetch } from "@/hooks/useInfiniteFetch";
 import useFetch from "@/hooks/useFetch";
 import { Screenshots } from "@/types/models/Screenshots";
 import { Genre } from "@/types/models/Genres";
+import { Platform } from "@/types/models/Platform";
+
+export type GameSearchFilters = {
+  genreId?: number;
+  platformId?: number;
+  ordering?: string;
+  metacritic?: string;
+};
 
 export const gameService = {
   useGame(id: number) {
@@ -57,19 +65,28 @@ export const gameService = {
     return `${API_URL}/games?${params.toString()}`;
   },
 
-  useSearchGames(searchText: string | undefined, pageSize = 20) {
-    const url = searchText
-      ? `${API_URL}/games?${new URLSearchParams({
-          page_size: String(pageSize),
-          search: searchText.toLowerCase(),
-        }).toString()}`
-      : undefined;
+  useSearchGames(searchText: string | undefined, filters: GameSearchFilters = {}, pageSize = 20) {
+    const params = new URLSearchParams({ page_size: String(pageSize) });
+    const normalizedSearch = searchText?.trim();
+    if (normalizedSearch) params.set("search", normalizedSearch.toLowerCase());
+    if (filters.genreId) params.set("genres", String(filters.genreId));
+    if (filters.platformId) params.set("platforms", String(filters.platformId));
+    if (filters.ordering) params.set("ordering", filters.ordering);
+    if (filters.metacritic) params.set("metacritic", filters.metacritic);
+
+    const hasCriteria = Boolean(normalizedSearch || filters.genreId || filters.platformId
+      || filters.ordering || filters.metacritic);
+    const url = hasCriteria ? `${API_URL}/games?${params.toString()}` : undefined;
     return useInfiniteFetch<Game>(url);
   },
 
   useGenres() {
     const url = `${API_URL}/genres?page_size=18`;
     return useFetch<{ results: Genre[] }>(url);
+  },
+
+  usePlatforms() {
+    return useFetch<{ results: Platform[] }>(`${API_URL}/platforms?page_size=50`);
   },
 
   useGamesByGenre(genreId: number, pageSize: number = 20) {

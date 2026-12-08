@@ -6,11 +6,23 @@ import SearchBar from "@/components/shared/SearchBar";
 import LinearGradientTabs from "@/components/shared/LinearGradientTabs";
 import GameCard from "@/components/feature-based/GameCard";
 import SectionGenre from "@/components/feature-based/SectionGenre";
+import SearchFilters from "@/components/feature-based/SearchFilters";
 
 export default function Search() {
   const [searchText, setSearchText] = useState("");
-  const { data, loading, loadingMore, error, loadMore } = gameService.useSearchGames(searchText);
-  const { data: genres } = gameService.useGenres();
+  const [genreId, setGenreId] = useState<number | null>(null);
+  const [platformId, setPlatformId] = useState<number | null>(null);
+  const [ordering, setOrdering] = useState("");
+  const [metacritic, setMetacritic] = useState("");
+  const { data, loading, loadingMore, error, loadMore } = gameService.useSearchGames(searchText, {
+    genreId: genreId ?? undefined,
+    platformId: platformId ?? undefined,
+    ordering,
+    metacritic,
+  });
+  const { data: genreResponse } = gameService.useGenres();
+  const { data: platformResponse } = gameService.usePlatforms();
+  const hasCatalogCriteria = Boolean(searchText.trim() || genreId || platformId || ordering || metacritic);
 
   const navigateTo = useSafeNavigation();
 
@@ -18,7 +30,26 @@ export default function Search() {
     <View className="flex-1 bg-black">
       <View className="flex-1 px-5">
         <SearchBar placeholder="Buscar por jogos" onChange={setSearchText} />
-        {searchText.length > 0 && (
+        <SearchFilters
+          genres={genreResponse?.results ?? []}
+          platforms={platformResponse?.results ?? []}
+          genreId={genreId}
+          platformId={platformId}
+          ordering={ordering}
+          metacritic={metacritic}
+          onGenreChange={setGenreId}
+          onPlatformChange={setPlatformId}
+          onOrderingChange={setOrdering}
+          onMetacriticChange={setMetacritic}
+          onClear={() => {
+            setGenreId(null);
+            setPlatformId(null);
+            setOrdering("");
+            setMetacritic("");
+          }}
+        />
+
+        {hasCatalogCriteria && (
           <>
             {loading && (
               <View className="flex-1 justify-center items-center bg-black">
@@ -37,7 +68,7 @@ export default function Search() {
                   ? <View className="h-16 items-center justify-center"><ActivityIndicator color="#22c55e" /></View>
                   : <View className="h-20" />}
                 ListEmptyComponent={!error
-                  ? <View className="mt-8 items-center"><ActivityIndicator color="#22c55e" /></View>
+                  ? <Text className="mt-8 text-center text-zinc-400">Nenhum jogo encontrado com esses filtros.</Text>
                   : null}
                 renderItem={({ item }) => (
                   <GameCard
@@ -60,7 +91,7 @@ export default function Search() {
           </>
         )}
 
-        {searchText.length === 0 && <SectionGenre genres={genres?.results} />}
+        {!hasCatalogCriteria && <SectionGenre genres={genreResponse?.results} />}
       </View>
       <LinearGradientTabs />
     </View>
