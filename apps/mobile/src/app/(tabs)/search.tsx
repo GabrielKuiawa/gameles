@@ -1,4 +1,4 @@
-import { View, FlatList, ActivityIndicator } from "react-native";
+import { View, FlatList, ActivityIndicator, Text } from "react-native";
 import { useState } from "react";
 import { useSafeNavigation } from "@/hooks/useSafeNavigation";
 import { gameService } from "@/service/gameService";
@@ -9,7 +9,7 @@ import SectionGenre from "@/components/feature-based/SectionGenre";
 
 export default function Search() {
   const [searchText, setSearchText] = useState("");
-  const { data, loading } = gameService.useSearchGames(searchText);
+  const { data, loading, loadingMore, error, loadMore } = gameService.useSearchGames(searchText);
   const { data: genres } = gameService.useGenres();
 
   const navigateTo = useSafeNavigation();
@@ -26,11 +26,19 @@ export default function Search() {
               </View>
             )}
 
-            {data && (
+            {!loading && (
               <FlatList
-                data={data.results}
+                data={data}
+                onEndReached={loadMore}
+                onEndReachedThreshold={0.5}
                 keyExtractor={(item) => item.id.toString()}
                 ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+                ListFooterComponent={loadingMore
+                  ? <View className="h-16 items-center justify-center"><ActivityIndicator color="#22c55e" /></View>
+                  : <View className="h-20" />}
+                ListEmptyComponent={!error
+                  ? <View className="mt-8 items-center"><ActivityIndicator color="#22c55e" /></View>
+                  : null}
                 renderItem={({ item }) => (
                   <GameCard
                     key={item.id}
@@ -44,9 +52,11 @@ export default function Search() {
                     }}
                   />
                 )}
-                ListFooterComponent={<View className="h-20" />}
               />
             )}
+            {error && !loading ? (
+              <Text className="mt-8 text-center text-red-400">Não foi possível buscar os jogos.</Text>
+            ) : null}
           </>
         )}
 

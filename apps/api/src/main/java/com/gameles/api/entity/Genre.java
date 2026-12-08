@@ -21,6 +21,8 @@ import lombok.Setter;
 public class Genre {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "external_id", unique = true)
+    private String externalId;
     @Column(nullable = false, unique = true)
     private String name;
     @Column(name = "image_background")

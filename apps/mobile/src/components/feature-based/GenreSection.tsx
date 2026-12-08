@@ -9,7 +9,7 @@ import HorizontalInfiniteList from "../shared/HorizontalInfiniteList";
 
 export default function GenreSection({ id }: { id: number | string }) {
   const navigateTo = useSafeNavigation();
-  const { data, loadMore } = gameService.usePaginatedGamesBy(
+  const { data, loadMore, loadingMore } = gameService.usePaginatedGamesBy(
     "genres",
     id.toString()
   );
@@ -19,6 +19,7 @@ export default function GenreSection({ id }: { id: number | string }) {
     <HorizontalInfiniteList<Game[]>
       data={chunkedData}
       loadMore={loadMore}
+      loadingMore={loadingMore}
       keyExtractor={(chunk, index) =>
         `${index}-${chunk.map((g) => g.id).join("-")}`
       }

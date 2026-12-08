@@ -9,6 +9,7 @@ import GameSectionReview from "@/components/feature-based/GameSectionReview";
 import TabsGeneric from "@/components/shared/TabsGeneric";
 import GenreSection from "@/components/feature-based/GenreSection";
 import LoadingScreen from "@/components/shared/LoadingScreen";
+import WishlistButton from "@/components/feature-based/WishlistButton";
 
 export default function GameDetails() {
   const { id: idParam } = useLocalSearchParams<{ id: string }>();
@@ -39,6 +40,8 @@ export default function GameDetails() {
         <Text className="color-orange-300 font-semibold text-xl">
           {game?.developers?.[0]?.name}
         </Text>
+
+        <WishlistButton game={game} externalGameId={id} />
 
         <GameMediaSection id={id} screenshots={screenshots ?? undefined} />
 

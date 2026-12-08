@@ -1,5 +1,6 @@
 package com.gameles.api.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,6 +27,9 @@ public class User {
     private String name;
     @Column(nullable = false, unique = true)
     private String email;
+    @JsonIgnore
+    @Column(name = "password_hash")
+    private String passwordHash;
     @Column(nullable = false, name = "created_at")
     private Instant createdAt;
 

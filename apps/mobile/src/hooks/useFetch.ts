@@ -1,30 +1,43 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 
-export default function useFetch<T>(url?: string): {
+type FetchState<T> = {
+  url?: string;
   data: T | null;
   loading: boolean;
   error: Error | null;
-} {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+};
+
+export default function useFetch<T>(url?: string): FetchState<T> {
+  const [state, setState] = useState<FetchState<T>>({
+    url,
+    data: null,
+    loading: Boolean(url),
+    error: null,
+  });
 
   useEffect(() => {
-    if (!url) return;
-    const fetchData = async () => {
-      try {
-        const response = await axios.get(url);
-        setData(response.data);
-      } catch (err) {
-        setError(err as Error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    let active = true;
 
-    fetchData();
+    if (!url) {
+      setState({ url, data: null, loading: false, error: null });
+      return () => { active = false; };
+    }
+
+    setState({ url, data: null, loading: true, error: null });
+    axios.get<T>(url)
+      .then((response) => {
+        if (active) setState({ url, data: response.data, loading: false, error: null });
+      })
+      .catch((requestError: unknown) => {
+        if (active) setState({ url, data: null, loading: false, error: requestError as Error });
+      });
+
+    return () => { active = false; };
   }, [url]);
 
-  return { data, loading, error };
+  if (state.url !== url) {
+    return { url, data: null, loading: Boolean(url), error: null };
+  }
+  return state;
 }

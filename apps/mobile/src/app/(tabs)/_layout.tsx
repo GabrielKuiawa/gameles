@@ -3,7 +3,6 @@ import {
   Feather,
   FontAwesome5,
   Ionicons,
-  MaterialCommunityIcons,
 } from "@expo/vector-icons";
 import TabButton from "@/components/shared/TabButton";
 
@@ -43,21 +42,6 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <Feather
               name={focused ? "search" : "search"}
-              size={size}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="library"
-        options={{
-          title: "Biblioteca",
-          tabBarButton: (props) => <TabButton {...props} />,
-          tabBarIcon: ({ color, size, focused }) => (
-            <MaterialCommunityIcons
-              name={focused ? "bookshelf" : "bookshelf"}
               size={size}
               color={color}
             />

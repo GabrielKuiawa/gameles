@@ -4,6 +4,7 @@ import com.gameles.api.dto.CreateUserRequest;
 import com.gameles.api.entity.User;
 import com.gameles.api.service.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,9 +23,11 @@ public class UserController {
     public UserController(UserService userService) { this.userService = userService; }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> findAll() { return userService.findAll(); }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@userAuthorization.isCurrentUser(#id, authentication)")
     public User findById(@PathVariable Long id) { return userService.findById(id); }
 
     @PostMapping

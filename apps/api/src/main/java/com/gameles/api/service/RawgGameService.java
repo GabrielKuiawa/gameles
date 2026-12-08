@@ -69,7 +69,7 @@ public class RawgGameService {
         if (response == null || response.id() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "RAWG returned an empty genre response");
         }
-        return new Genre(response.id(), response.name(), response.imageBackground());
+        return new Genre(null, response.id().toString(), response.name(), response.imageBackground());
     }
 
     public JsonNode getGenreDetails(Long id) {
@@ -172,7 +172,7 @@ public class RawgGameService {
     }
 
     private Game toGame(RawgGameResponse response) {
-        return new Game(response.id(), response.id().toString(), response.name(), response.backgroundImage(),
+        return new Game(null, response.id().toString(), response.name(), response.backgroundImage(),
                 response.description(), parseReleasedDate(response.released()), response.rating(), Set.of());
     }
 
